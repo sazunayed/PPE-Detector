@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>PPE Detector Dashboard</title>
+    <link rel="stylesheet" href="{{ request.url_for('static', path='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>PPE Compliance Dashboard</h1>
+    </header>
+
+    <main>
+        <div class="video-panel">
+            <img src="{{ request.url_for('video_feed') }}" alt="Live feed">
+        </div>
+
+        <div class="stats-panel">
+            <div class="stat-card">
+                <span class="stat-label">Source</span>
+                <span class="stat-value" id="source-label" style="font-size:1rem;">–</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">People Detected</span>
+                <span class="stat-value" id="people-count">0</span>
+            </div>
+            <div class="stat-card violation">
+                <span class="stat-label">Active Violations</span>
+                <span class="stat-value" id="violation-count">0</span>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        async function pollStats() {
+            try {
+                const res = await fetch('/stats');
+                const data = await res.json();
+                document.getElementById('people-count').textContent = data.people;
+                document.getElementById('violation-count').textContent = data.violations;
+                const isCamera = data.source_type === 'camera';
+                document.getElementById('source-label').textContent =
+                    isCamera ? `📷 Camera ${data.source}` : `🎬 ${data.source}`;
+            } catch (e) {
+                console.error('stats fetch failed', e);
+            }
+            setTimeout(pollStats, 1000);
+        }
+        pollStats();
+    </script>
+</body>
+</html>

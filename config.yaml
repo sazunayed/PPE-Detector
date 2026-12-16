@@ -1,0 +1,64 @@
+# PPE Detector configuration
+
+model:
+  # Path to weights. Until you train on the PPE dataset, this will
+  # auto-download pretrained COCO yolov8n.pt (person-only, no PPE classes).
+  # After training (see data/ppe_dataset/), point this at your runs/.../best.pt
+  weights_path: "models/best.pt"
+  confidence_threshold: 0.45
+  iou_threshold: 0.45
+
+dataset:
+  data_yaml: "data/ppe_dataset/data.yaml"
+
+# Class names, matching data/ppe_dataset/data.yaml (Roboflow PPE dataset,
+# 10 classes). Note this dataset has no "person" class — it directly labels
+# gear as present/absent (e.g. "helmet" vs "no-helmet"), so compliance logic
+# in annotator.py works differently here than a person+gear overlap model.
+classes:
+  - boots
+  - gloves
+  - goggles
+  - helmet
+  - no-boots
+  - no-gloves
+  - no-goggles
+  - no-helmet
+  - no-vest
+  - vest
+
+# Which "negative" classes count as a violation when detected directly.
+# This dataset labels absence explicitly, so we just watch for these labels
+# rather than pairing person+gear boxes.
+violation_classes:
+  - no-helmet
+  - no-vest
+  - no-goggles
+  - no-gloves
+  - no-boots
+
+video:
+  # Video source. Can be:
+  #   - an integer webcam index (0, 1, ...) as a number or string
+  #   - a path to a video file, e.g. "data/sample_videos/ppE.mp4"
+  #   - an RTSP/HTTP stream URL
+  # Defaults to the bundled sample video so the app runs out of the box on
+  # machines with no webcam. Change to 0 (or your camera index) once you've
+  # confirmed a webcam is connected (see README "Using a webcam" section).
+  source: "data/sample_videos/ppE.mp4"
+  # Loop the video file when it reaches the end. Only applies to file
+  # sources; ignored for live camera/stream sources.
+  loop: true
+  frame_width: 1280
+  frame_height: 720
+  skip_frames: 0        # process every Nth frame; 0 = process every frame
+
+logging:
+  output_csv: "reports/violations.csv"
+  # Minimum seconds between logging the same violation region again,
+  # to avoid spamming the log every frame.
+  cooldown_seconds: 5
+
+dashboard:
+  host: "0.0.0.0"
+  port: 5000
